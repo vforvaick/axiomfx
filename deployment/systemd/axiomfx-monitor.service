@@ -1,0 +1,43 @@
+[Unit]
+Description=AxiomFX Health Monitor
+Documentation=https://github.com/axiomfx/axiomfx
+After=axiomfx.service
+Requires=axiomfx.service
+
+[Service]
+Type=simple
+User=axiomfx
+Group=axiomfx
+WorkingDirectory=/opt/axiomfx
+
+# Environment
+Environment="PYTHONUNBUFFERED=1"
+EnvironmentFile=/opt/axiomfx/deployment/env/.env.production
+
+# Health check script
+ExecStart=/opt/axiomfx/deployment/scripts/health_check.sh --monitor
+
+# Restart policy
+Restart=always
+RestartSec=60s
+StartLimitInterval=0
+
+# Resource limits
+CPUQuota=10%
+MemoryLimit=256M
+TasksMax=10
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=axiomfx-monitor
+
+# Security
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/axiomfx/logs
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,122 @@
+# Trading Pairs Configuration
+# Tiers based on liquidity, spread, and correlation characteristics
+
+tier1_pairs:
+  # Major pairs - highest liquidity, tightest spreads
+  - symbol: "EUR/USD"
+    min_spread: 0.0001  # 1 pip
+    max_spread: 0.0008  # 0.8 pips
+    tick_size: 0.00001
+    lot_size: 100000
+    enabled: true
+    
+  - symbol: "GBP/USD"
+    min_spread: 0.0001
+    max_spread: 0.0012
+    tick_size: 0.00001
+    lot_size: 100000
+    enabled: true
+    
+  - symbol: "USD/JPY"
+    min_spread: 0.001   # 0.1 pips
+    max_spread: 0.008   # 0.8 pips
+    tick_size: 0.001
+    lot_size: 100000
+    enabled: true
+
+tier2_pairs:
+  # Cross pairs - good liquidity, moderate spreads
+  - symbol: "EUR/GBP"
+    min_spread: 0.0001
+    max_spread: 0.0015
+    tick_size: 0.00001
+    lot_size: 100000
+    enabled: true
+    
+  - symbol: "EUR/JPY"
+    min_spread: 0.001
+    max_spread: 0.015
+    tick_size: 0.001
+    lot_size: 100000
+    enabled: true
+    
+  - symbol: "GBP/JPY"
+    min_spread: 0.001
+    max_spread: 0.020
+    tick_size: 0.001
+    lot_size: 100000
+    enabled: true
+    
+  - symbol: "AUD/USD"
+    min_spread: 0.0001
+    max_spread: 0.0010
+    tick_size: 0.00001
+    lot_size: 100000
+    enabled: true
+    
+  - symbol: "USD/CAD"
+    min_spread: 0.0001
+    max_spread: 0.0012
+    tick_size: 0.00001
+    lot_size: 100000
+    enabled: true
+
+tier3_pairs:
+  # Commodity currencies and exotic pairs - higher volatility
+  - symbol: "XAU/USD"
+    min_spread: 0.10    # $0.10
+    max_spread: 0.50    # $0.50
+    tick_size: 0.01
+    lot_size: 100       # 100 oz
+    volatility_filter: true
+    max_atr: 15.0       # Max ATR in USD
+    enabled: true
+    
+  - symbol: "NZD/USD"
+    min_spread: 0.0001
+    max_spread: 0.0015
+    tick_size: 0.00001
+    lot_size: 100000
+    enabled: false
+
+# Global pair settings
+global_settings:
+  # Maximum number of concurrent pairs
+  max_concurrent_pairs: 5
+  
+  # Correlation monitoring
+  correlation_threshold: 0.7  # Avoid trades when correlation > 0.7
+  correlation_window: 20      # Days for correlation calculation
+  
+  # Spread filtering
+  spread_multiplier: 0.8      # Only trade when spread < 0.8 * max_spread
+  
+  # Session filtering
+  trading_sessions:
+    london:
+      start: "08:00"
+      end: "17:00"
+      timezone: "Europe/London"
+      enabled: true
+      
+    new_york:
+      start: "13:00"
+      end: "22:00"
+      timezone: "America/New_York"
+      enabled: true
+      
+    tokyo:
+      start: "00:00"
+      end: "09:00"
+      timezone: "Asia/Tokyo"
+      enabled: false  # Often low volatility
+      
+    sydney:
+      start: "22:00"
+      end: "07:00"
+      timezone: "Australia/Sydney"
+      enabled: false
+  
+  # News event filtering
+  avoid_news_events: true
+  news_blackout_minutes: 15  # Minutes before/after major news

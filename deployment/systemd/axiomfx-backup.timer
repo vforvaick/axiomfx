@@ -1,0 +1,13 @@
+[Unit]
+Description=AxiomFX Daily Backup Timer
+Documentation=https://github.com/axiomfx/axiomfx
+
+[Timer]
+# Run daily at 2:00 AM
+OnCalendar=daily
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,27 @@
+[Unit]
+Description=AxiomFX Backup Service
+Documentation=https://github.com/axiomfx/axiomfx
+After=axiomfx.service
+
+[Service]
+Type=oneshot
+User=axiomfx
+Group=axiomfx
+WorkingDirectory=/opt/axiomfx
+
+# Environment
+EnvironmentFile=/opt/axiomfx/deployment/env/.env.production
+
+# Backup script
+ExecStart=/opt/axiomfx/deployment/scripts/backup.sh
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=axiomfx-backup
+
+# Timeout
+TimeoutStartSec=1800s
+
+[Install]
+WantedBy=multi-user.target

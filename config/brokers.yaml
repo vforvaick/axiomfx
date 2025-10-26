@@ -1,0 +1,224 @@
+# Broker Configuration
+# IMPORTANT: Never commit credentials to version control
+# Use environment variables or .env file for sensitive data
+
+# Primary broker for paper trading
+paper_broker:
+  name: "oanda_practice"
+  enabled: true
+  type: "ccxt"
+  
+  exchange: "oanda"
+  sandbox: true
+  
+  # Connection settings
+  connection:
+    timeout: 30000  # 30 seconds
+    rateLimit: 100  # requests per second
+    enableRateLimit: true
+    
+  # Credentials (use environment variables)
+  credentials:
+    apiKey: "${OANDA_PRACTICE_API_KEY}"
+    account: "${OANDA_PRACTICE_ACCOUNT_ID}"
+    environment: "practice"  # practice or live
+    
+  # API endpoints
+  endpoints:
+    rest: "https://api-fxpractice.oanda.com"
+    streaming: "https://stream-fxpractice.oanda.com"
+
+# Live broker options
+live_brokers:
+  # OANDA Live
+  oanda_live:
+    name: "oanda_live"
+    enabled: false  # Enable only when ready for live trading
+    type: "ccxt"
+    
+    exchange: "oanda"
+    sandbox: false
+    
+    connection:
+      timeout: 30000
+      rateLimit: 100
+      enableRateLimit: true
+      
+    credentials:
+      apiKey: "${OANDA_LIVE_API_KEY}"
+      account: "${OANDA_LIVE_ACCOUNT_ID}"
+      environment: "live"
+      
+    endpoints:
+      rest: "https://api-fxtrade.oanda.com"
+      streaming: "https://stream-fxtrade.oanda.com"
+      
+    # Additional safety checks for live
+    safety_checks:
+      require_confirmation: true
+      max_order_size_usd: 10000
+      pre_trade_balance_check: true
+  
+  # Interactive Brokers
+  interactive_brokers:
+    name: "ibkr"
+    enabled: false
+    type: "ib_insync"
+    
+    connection:
+      host: "127.0.0.1"
+      port: 7497  # 7497 for paper, 7496 for live
+      clientId: 1
+      timeout: 20
+      readonly: false
+      
+    credentials:
+      # TWS/IB Gateway must be running
+      username: "${IBKR_USERNAME}"
+      account: "${IBKR_ACCOUNT_ID}"
+      
+    # Contract specifications
+    contracts:
+      default_exchange: "IDEALPRO"  # FX trading on IDEALPRO
+      currency: "USD"
+      
+    safety_checks:
+      require_confirmation: true
+      max_order_size_usd: 10000
+      pre_trade_balance_check: true
+  
+  # FXCM (alternative)
+  fxcm:
+    name: "fxcm"
+    enabled: false
+    type: "ccxt"
+    
+    exchange: "fxcm"
+    sandbox: false
+    
+    connection:
+      timeout: 30000
+      rateLimit: 100
+      enableRateLimit: true
+      
+    credentials:
+      apiKey: "${FXCM_API_KEY}"
+      secret: "${FXCM_SECRET}"
+      
+    safety_checks:
+      require_confirmation: true
+      max_order_size_usd: 10000
+
+# Broker Selection Strategy
+broker_selection:
+  # Primary broker for execution
+  primary: "paper_broker"  # Switch to live broker name when ready
+  
+  # Failover brokers
+  failover:
+    enabled: false
+    brokers: []
+    # Example: ["oanda_live", "interactive_brokers"]
+    
+  # Load balancing (for multiple accounts)
+  load_balancing:
+    enabled: false
+    method: "round_robin"  # round_robin, weighted, latency_based
+    
+  # Broker-specific routing rules
+  routing_rules:
+    # Route specific pairs to specific brokers
+    pair_routing:
+      "XAU/USD": "interactive_brokers"  # Better Gold spreads on IBKR
+      
+    # Route based on order size
+    size_routing:
+      large_order_threshold: 100000  # > $100k
+      large_order_broker: "interactive_brokers"
+
+# Order Execution Settings
+execution:
+  # Order types
+  default_order_type: "market"  # market, limit, stop, stop_limit
+  
+  # Market orders
+  market_orders:
+    max_slippage_pips: 2.0
+    timeout_seconds: 10
+    retry_attempts: 3
+    retry_delay_seconds: 1
+    
+  # Limit orders
+  limit_orders:
+    offset_from_mid_pips: 0.5  # Place limit 0.5 pips from mid
+    time_in_force: "GTC"       # GTC, IOC, FOK
+    cancel_after_seconds: 300  # Cancel if not filled in 5 minutes
+    
+  # Position management
+  positions:
+    allow_hedging: false       # Don't allow opposite positions on same pair
+    close_opposite_positions: true
+    netting: true             # Net positions instead of separate orders
+
+# Connection Management
+connection_management:
+  # Health checks
+  health_check:
+    enabled: true
+    interval_seconds: 60
+    timeout_seconds: 10
+    
+  # Reconnection strategy
+  reconnection:
+    max_attempts: 5
+    backoff_multiplier: 2
+    initial_delay_seconds: 1
+    max_delay_seconds: 60
+    
+  # Connection monitoring
+  monitoring:
+    log_all_requests: false  # Set to true for debugging
+    log_failed_requests: true
+    alert_on_disconnect: true
+
+# Data Feed Configuration
+data_feed:
+  # Primary data source
+  primary_source: "broker"  # Use broker data or external source
+  
+  # External data sources (backup/validation)
+  external_sources:
+    dukascopy:
+      enabled: true
+      url: "https://datafeed.dukascopy.com"
+      pairs: ["EUR/USD", "GBP/USD", "USD/JPY"]
+      
+    truefx:
+      enabled: false
+      url: "https://webrates.truefx.com"
+      
+  # Data validation
+  validation:
+    cross_check_sources: true
+    max_price_deviation: 0.001  # 10 pips for majors
+    spike_detection: true
+    spike_threshold: 3.0  # 3x standard deviation
+
+# Logging & Audit
+logging:
+  # Log all orders and fills
+  log_orders: true
+  log_fills: true
+  log_balance_updates: true
+  
+  # Audit trail
+  audit_trail:
+    enabled: true
+    directory: "logs/audit"
+    retention_days: 365
+    
+  # Performance logging
+  performance_logging:
+    enabled: true
+    metrics: ["latency", "slippage", "fill_rate"]
+    directory: "logs/performance"

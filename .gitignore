@@ -1,0 +1,247 @@
+# AxiomFX .gitignore
+
+# ==========================================
+# Environment and Credentials
+# ==========================================
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+credentials.json
+secrets.yaml
+
+# ==========================================
+# Python
+# ==========================================
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# Virtual environments
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# ==========================================
+# Data Files
+# ==========================================
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Large data files
+*.csv
+*.parquet
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+
+# Backtest results
+backtest_results/
+optimization_results/
+
+# ==========================================
+# Logs
+# ==========================================
+logs/
+*.log
+*.log.*
+
+# Audit trail (keep structure, ignore content)
+logs/audit/*
+!logs/audit/.gitkeep
+
+# ==========================================
+# Database
+# ==========================================
+*.db
+*.sqlite
+*.sqlite3
+
+# ==========================================
+# Docker
+# ==========================================
+docker-compose.override.yml
+
+# ==========================================
+# IDE Settings
+# ==========================================
+# VSCode
+.vscode/
+*.code-workspace
+
+# PyCharm
+.idea/
+*.iml
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# ==========================================
+# OS Files
+# ==========================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+.directory
+
+# ==========================================
+# Temporary Files
+# ==========================================
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+
+# ==========================================
+# InfluxDB / Grafana
+# ==========================================
+influxdb_data/
+grafana_data/
+
+# ==========================================
+# Notebooks (saved outputs)
+# ==========================================
+notebooks/*.html
+notebooks/*.pdf
+
+# ==========================================
+# Documentation Build
+# ==========================================
+docs/_build/
+docs/_static/
+docs/_templates/
+site/
+
+# ==========================================
+# Testing
+# ==========================================
+.pytest_cache/
+test-results/
+screenshots/
+
+# ==========================================
+# Optimization
+# ==========================================
+optimization_cache/
+*.optimization.pkl
+
+# ==========================================
+# Machine Learning Models
+# ==========================================
+models/
+*.model
+*.h5
+*.pt
+*.pth
+*.onnx
+
+# ==========================================
+# Monitoring
+# ==========================================
+metrics_cache/
+
+# ==========================================
+# Miscellaneous
+# ==========================================
+.cache/
+*.prof
+profile_*.txt

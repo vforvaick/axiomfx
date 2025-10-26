@@ -1,0 +1,336 @@
+# Strategy Configuration
+
+# Strategy Selection
+active_strategies:
+  - name: "confluence_flow"
+    enabled: true
+    weight: 0.7  # Allocate 70% of capital to this strategy
+    
+  - name: "mean_reversion"
+    enabled: false
+    weight: 0.3  # Allocate 30% of capital
+
+# ConfluenceFlow Strategy Parameters
+confluence_flow:
+  description: "High-conviction asymmetric strategy based on liquidity sweeps and confluence zones"
+  
+  # Entry Conditions
+  entry:
+    # Liquidity sweep detection
+    liquidity_sweep:
+      enabled: true
+      lookback_periods: 50  # Look back 50 candles for swing points
+      sweep_threshold_pips: 5  # Price must sweep beyond swing by 5 pips
+      
+    # Reversal candle requirements
+    reversal_candle:
+      min_body_size: 0.6  # Body must be 60% of total candle range
+      rejection_wick_ratio: 1.5  # Wick must be 1.5x body size
+      
+    # Confluence zone requirements (ALL must align)
+    confluence_zone:
+      # Support/Resistance
+      sr_levels:
+        enabled: true
+        lookback_days: 90
+        touch_tolerance_pips: 10
+        min_touches: 3
+        
+      # Fibonacci retracements
+      fibonacci:
+        enabled: true
+        levels: [0.382, 0.5, 0.618, 0.786]
+        tolerance_pips: 10
+        swing_lookback: 100
+        
+      # Moving averages
+      moving_averages:
+        enabled: true
+        periods: [50, 100, 200]
+        ma_type: "EMA"  # EMA, SMA, WMA
+        touch_tolerance_pips: 5
+        
+      # Confluence scoring
+      min_confluence_score: 3  # At least 3 factors must align
+      
+    # Macro regime filter
+    regime_filter:
+      enabled: true
+      method: "hmm"  # Options: hmm, volatility, trend_strength
+      
+      # HMM (Hidden Markov Model)
+      hmm:
+        states: ["low_vol", "trending", "high_vol"]
+        allowed_states: ["trending"]  # Only trade in trending regime
+        lookback_days: 60
+        update_frequency: "daily"
+        
+      # Volatility regime
+      volatility:
+        indicator: "atr"
+        period: 14
+        low_threshold: 0.5   # < 0.5x rolling mean = low vol
+        high_threshold: 1.5  # > 1.5x rolling mean = high vol
+        allowed_regimes: ["medium", "high"]
+        
+      # Trend strength
+      trend_strength:
+        indicator: "adx"
+        period: 14
+        min_strength: 25  # ADX > 25 indicates strong trend
+        
+    # Spread filter
+    spread_filter:
+      enabled: true
+      max_spread_multiplier: 0.8  # Spread must be < 0.8x normal
+      
+    # Timeframe requirements
+    timeframe:
+      primary: "4H"  # Primary analysis timeframe
+      confirmation: "1H"  # Confirmation timeframe
+      alignment_required: true  # Both timeframes must align
+      
+  # Exit Conditions
+  exit:
+    # Partial profit taking
+    partial_exits:
+      - percentage: 50
+        trigger: "confluence_zone"  # Exit 50% at next confluence
+        offset_pips: 0
+        
+      - percentage: 30
+        trigger: "fixed_rr"
+        risk_reward_ratio: 2.5
+        
+    # Trailing stop
+    trailing_stop:
+      enabled: true
+      activation_rr: 1.5  # Activate after 1.5R profit
+      atr_multiplier: 1.8
+      update_frequency: "bar_close"  # bar_close or tick
+      
+    # Time-based exit
+    time_decay:
+      enabled: true
+      conditions:
+        max_hold_hours: 72
+        no_progress_hours: 24  # No new high/low
+        volatility_threshold: 0.5  # ATR < 0.5x mean
+        
+    # Stop loss
+    stop_loss:
+      method: "atr"
+      atr_period: 14
+      atr_multiplier: 1.2
+      min_rr_ratio: 2.5  # Minimum risk-reward ratio
+      
+  # Position Sizing
+  position_sizing:
+    method: "fixed_risk"
+    risk_per_trade: 0.01  # 1% of account
+    
+  # Pair-specific overrides
+  pair_overrides:
+    "XAU/USD":
+      regime_filter:
+        volatility:
+          high_threshold: 1.2  # Tighter volatility control for Gold
+      spread_filter:
+        max_spread_multiplier: 0.6
+
+# Mean Reversion Strategy Parameters
+mean_reversion:
+  description: "Statistical mean reversion strategy for ranging markets"
+  
+  entry:
+    # Bollinger Bands
+    bollinger_bands:
+      period: 20
+      std_dev: 2.0
+      entry_level: 2.0  # Enter at 2 standard deviations
+      
+    # RSI
+    rsi:
+      period: 14
+      oversold: 30
+      overbought: 70
+      
+    # Regime filter (opposite of ConfluenceFlow)
+    regime_filter:
+      enabled: true
+      method: "volatility"
+      allowed_regimes: ["low_vol", "ranging"]
+      
+  exit:
+    # Exit targets
+    targets:
+      - percentage: 50
+        trigger: "middle_band"  # Bollinger middle band
+        
+      - percentage: 50
+        trigger: "opposite_band"
+        
+    # Stop loss
+    stop_loss:
+      method: "atr"
+      atr_multiplier: 2.0
+      
+  position_sizing:
+    method: "fixed_risk"
+    risk_per_trade: 0.005  # 0.5% (lower risk for mean reversion)
+
+# Backtesting Parameters
+backtesting:
+  # Time period
+  start_date: "2015-01-01"
+  end_date: "2024-12-31"
+  
+  # Walk-forward optimization
+  walk_forward:
+    enabled: true
+    train_months: 6
+    test_months: 1
+    anchored: false  # Rolling window
+    
+  # Slippage modeling
+  slippage:
+    model: "dynamic"  # fixed, dynamic, realistic
+    fixed_pips: 1.0
+    dynamic_multiplier: 0.5  # 0.5x spread
+    
+  # Commission
+  commission:
+    type: "per_trade"  # per_trade, percentage
+    amount: 5.0  # $5 per round trip
+    
+  # Initial capital
+  initial_capital: 100000
+  
+  # Metrics to calculate
+  metrics:
+    - "sharpe_ratio"
+    - "sortino_ratio"
+    - "max_drawdown"
+    - "win_rate"
+    - "profit_factor"
+    - "expectancy"
+    - "calmar_ratio"
+    - "recovery_factor"
+    
+  # Monte Carlo simulation
+  monte_carlo:
+    enabled: true
+    simulations: 1000
+    confidence_level: 0.95
+
+# Optimization Parameters
+optimization:
+  # Optimization method
+  method: "walk_forward"  # grid_search, random_search, walk_forward, genetic
+  
+  # Parameters to optimize
+  parameters:
+    confluence_flow:
+      # ATR multiplier for stop loss
+      - name: "atr_multiplier"
+        min: 1.0
+        max: 2.0
+        step: 0.1
+        
+      # Confluence score threshold
+      - name: "min_confluence_score"
+        min: 2
+        max: 4
+        step: 1
+        
+      # Risk-reward ratio
+      - name: "min_rr_ratio"
+        min: 2.0
+        max: 4.0
+        step: 0.5
+        
+  # Objective function
+  objective:
+    metric: "sharpe_ratio"  # Optimize for Sharpe ratio
+    constraints:
+      min_trades: 50  # Minimum 50 trades in test period
+      max_drawdown: 0.15  # Maximum 15% drawdown
+      
+  # Overfitting prevention
+  overfitting_checks:
+    is_ratio: 1.5  # In-sample / out-of-sample ratio
+    consistency_threshold: 0.8  # 80% consistency across periods
+
+# Paper Trading
+paper_trading:
+  # Validation period
+  min_duration_days: 90  # 3 months minimum
+  
+  # Performance comparison
+  compare_to_backtest:
+    enabled: true
+    deviation_threshold: 0.20  # Alert if > 20% deviation
+    
+  # Adjustments
+  allow_parameter_tuning: false  # Lock parameters during paper trading
+  
+# Live Trading
+live_trading:
+  # Prerequisites
+  prerequisites:
+    min_backtest_sharpe: 1.2
+    min_paper_trading_days: 90
+    max_backtest_drawdown: 0.15
+    paper_matches_backtest: true
+    
+  # Gradual deployment
+  ramp_up:
+    enabled: true
+    stages:
+      - days: 30
+        capital_percentage: 0.25  # 25% capital
+        
+      - days: 30
+        capital_percentage: 0.50  # 50% capital
+        
+      - days: 30
+        capital_percentage: 0.75  # 75% capital
+        
+      - days: 30
+        capital_percentage: 1.00  # 100% capital
+        
+  # Kill switch
+  kill_switch:
+    enabled: true
+    triggers:
+      daily_loss: 0.05  # 5% daily loss
+      consecutive_losses: 5
+      max_drawdown: 0.15
+      
+# Strategy Performance Monitoring
+monitoring:
+  # Real-time metrics
+  realtime_metrics:
+    update_frequency: 300  # 5 minutes
+    metrics:
+      - "unrealized_pnl"
+      - "realized_pnl"
+      - "open_positions"
+      - "win_rate"
+      - "sharpe_ratio"
+      
+  # Alerts
+  alerts:
+    # Performance degradation
+    performance_degradation:
+      enabled: true
+      threshold: 0.80  # Alert if performance drops to 80% of backtest
+      
+    # Risk limit breaches
+    risk_breaches:
+      enabled: true
+      
+    # Strategy divergence
+    strategy_divergence:
+      enabled: true
+      max_deviation: 0.25  # 25% deviation from expected behavior

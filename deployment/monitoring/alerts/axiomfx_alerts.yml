@@ -1,0 +1,141 @@
+# AxiomFX Alert Rules for Prometheus
+
+groups:
+  - name: axiomfx_critical
+    interval: 30s
+    rules:
+      # Service down alerts
+      - alert: ServiceDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} is down"
+          description: "{{ $labels.job }} on {{ $labels.instance }} has been down for more than 2 minutes."
+
+      # Database connection alerts
+      - alert: PostgreSQLDown
+        expr: pg_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL is down"
+          description: "PostgreSQL database is not responding."
+
+      # High CPU usage
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage is above 90% for more than 5 minutes on {{ $labels.instance }}."
+
+      # High memory usage
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage detected"
+          description: "Memory usage is above 90% on {{ $labels.instance }}."
+
+      # Disk space low
+      - alert: DiskSpaceLow
+        expr: (node_filesystem_avail_bytes / node_filesystem_size_bytes) * 100 < 15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low disk space"
+          description: "Disk space is below 15% on {{ $labels.instance }} {{ $labels.mountpoint }}."
+
+      # Disk space critical
+      - alert: DiskSpaceCritical
+        expr: (node_filesystem_avail_bytes / node_filesystem_size_bytes) * 100 < 5
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical disk space"
+          description: "Disk space is below 5% on {{ $labels.instance }} {{ $labels.mountpoint }}."
+
+  - name: axiomfx_trading
+    interval: 60s
+    rules:
+      # Trading engine down
+      - alert: TradingEngineDown
+        expr: up{job="axiomfx"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Trading engine is down"
+          description: "AxiomFX trading engine is not responding."
+
+      # High drawdown alert
+      - alert: HighDrawdown
+        expr: axiomfx_drawdown_percent > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High drawdown detected"
+          description: "Current drawdown is {{ $value }}%."
+
+      # Critical drawdown alert
+      - alert: CriticalDrawdown
+        expr: axiomfx_drawdown_percent > 15
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical drawdown detected"
+          description: "Current drawdown is {{ $value }}%, approaching maximum threshold."
+
+      # Position size exceeded
+      - alert: PositionSizeExceeded
+        expr: axiomfx_total_position_size > 500000
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Position size limit exceeded"
+          description: "Total position size is {{ $value }}, exceeding recommended limits."
+
+  - name: axiomfx_database
+    interval: 60s
+    rules:
+      # PostgreSQL connection pool
+      - alert: PostgreSQLConnectionPoolHigh
+        expr: pg_stat_database_numbackends / pg_settings_max_connections > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PostgreSQL connection pool high"
+          description: "Connection pool usage is above 80%."
+
+      # Redis memory usage
+      - alert: RedisMemoryHigh
+        expr: redis_memory_used_bytes / redis_memory_max_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis memory usage high"
+          description: "Redis memory usage is above 90%."
+
+      # InfluxDB write errors
+      - alert: InfluxDBWriteErrors
+        expr: rate(influxdb_write_errors_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "InfluxDB write errors detected"
+          description: "InfluxDB is experiencing write errors."

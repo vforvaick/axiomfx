@@ -1,0 +1,158 @@
+# Risk Management Configuration
+
+# Position Sizing
+position_sizing:
+  # Risk per trade as % of account
+  risk_per_trade: 0.01  # 1%
+  
+  # Maximum position size as % of account
+  max_position_size: 0.10  # 10%
+  
+  # Position sizing method
+  method: "fixed_risk"  # Options: fixed_risk, kelly, volatility_adjusted
+  
+  # Kelly criterion parameters (if method = kelly)
+  kelly:
+    fraction: 0.25  # Use 25% of Kelly criterion
+    min_trades_required: 100  # Minimum trades before using Kelly
+    
+  # Volatility-based sizing
+  volatility_adjusted:
+    atr_period: 14
+    atr_multiplier: 1.5
+    base_risk: 0.01
+
+# Stop Loss & Take Profit
+stop_loss:
+  # Stop loss calculation method
+  method: "atr"  # Options: atr, fixed_pips, percentage, support_resistance
+  
+  # ATR-based stop loss
+  atr:
+    period: 14
+    multiplier: 1.2  # 1.2 x ATR
+    
+  # Fixed pips stop loss
+  fixed_pips:
+    default: 20
+    pair_overrides:
+      "USD/JPY": 15
+      "XAU/USD": 300
+      
+  # Percentage-based stop loss
+  percentage: 0.005  # 0.5%
+
+take_profit:
+  # Take profit targets
+  targets:
+    - level: 1
+      percentage: 50  # Close 50% of position
+      rr_ratio: 1.5   # 1.5:1 risk-reward
+      
+    - level: 2
+      percentage: 30  # Close 30% of position
+      rr_ratio: 2.5   # 2.5:1 risk-reward
+      
+    - level: 3
+      percentage: 20  # Close remaining 20%
+      rr_ratio: 4.0   # 4:1 risk-reward (runner)
+  
+  # Trailing stop for runners
+  trailing_stop:
+    enabled: true
+    activation_rr: 2.0  # Activate when 2:1 is reached
+    atr_multiplier: 1.8
+    step_size: 0.5      # Move in 0.5R increments
+
+# Account Protection
+account_protection:
+  # Maximum drawdown limits
+  max_drawdown:
+    daily: 0.03      # 3% daily loss limit
+    weekly: 0.05     # 5% weekly loss limit
+    monthly: 0.10    # 10% monthly loss limit
+    total: 0.15      # 15% total equity drawdown
+    
+  # Circuit breakers
+  circuit_breakers:
+    # Consecutive losses
+    max_consecutive_losses: 3
+    pause_duration_hours: 24
+    
+    # Win rate monitoring
+    min_win_rate: 0.30          # Stop if win rate < 30%
+    min_trades_for_check: 20    # After 20 trades
+    
+    # Volatility circuit breaker
+    volatility_spike_multiplier: 2.0  # Pause if ATR > 2x normal
+    
+  # Recovery mode
+  recovery_mode:
+    enabled: true
+    trigger_drawdown: 0.10  # Activate at 10% drawdown
+    reduced_risk: 0.005     # Reduce to 0.5% risk per trade
+    exit_drawdown: 0.05     # Exit recovery mode at 5% drawdown
+
+# Correlation Risk Management
+correlation_management:
+  # Maximum correlation between open positions
+  max_position_correlation: 0.7
+  
+  # Correlation calculation
+  correlation_period: 20  # Days
+  
+  # Correlated pairs
+  high_correlation_groups:
+    - ["EUR/USD", "GBP/USD", "EUR/GBP"]
+    - ["EUR/JPY", "GBP/JPY", "USD/JPY"]
+    - ["AUD/USD", "NZD/USD"]
+  
+  # Maximum positions per correlation group
+  max_per_group: 2
+
+# Exposure Limits
+exposure_limits:
+  # Maximum total exposure (all positions)
+  max_total_exposure: 0.30  # 30% of account
+  
+  # Currency exposure limits
+  max_per_currency: 0.20    # 20% exposure to any single currency
+  
+  # Leverage limits
+  max_leverage: 10.0        # Maximum 10:1 leverage
+  
+  # Time-based limits
+  max_trades_per_day: 10
+  max_trades_per_week: 30
+  min_time_between_trades: 300  # 5 minutes
+
+# Risk Metrics & Monitoring
+risk_metrics:
+  # Sharpe ratio targets
+  min_sharpe_ratio: 1.2
+  
+  # Sortino ratio
+  min_sortino_ratio: 1.5
+  
+  # Profit factor
+  min_profit_factor: 1.5
+  
+  # Maximum adverse excursion
+  mae_threshold: 1.5  # Alert if MAE > 1.5x stop loss
+  
+  # Update frequency
+  calculation_frequency: "daily"
+  
+  # Alert thresholds
+  alerts:
+    sharpe_below_target: true
+    drawdown_approaching_limit: 0.80  # Alert at 80% of limit
+    consecutive_losses: 2
+
+# Time Decay Exit
+time_decay:
+  enabled: true
+  max_hold_time_hours: 72  # Exit if no progress after 72 hours
+  conditions:
+    no_new_high_hours: 24
+    low_volatility_threshold: 0.5  # ATR < 0.5x rolling mean

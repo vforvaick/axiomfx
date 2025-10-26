@@ -1,0 +1,45 @@
+# Grafana Datasource Provisioning
+
+apiVersion: 1
+
+datasources:
+  # InfluxDB datasource
+  - name: InfluxDB
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    jsonData:
+      version: Flux
+      organization: axiomfx
+      defaultBucket: trading_metrics
+      tlsSkipVerify: true
+    secureJsonData:
+      token: ${INFLUXDB_TOKEN}
+    isDefault: true
+    editable: false
+
+  # PostgreSQL datasource
+  - name: PostgreSQL
+    type: postgres
+    url: postgres:5432
+    database: axiomfx
+    user: axiomfx
+    secureJsonData:
+      password: ${POSTGRES_PASSWORD}
+    jsonData:
+      sslmode: disable
+      maxOpenConns: 10
+      maxIdleConns: 2
+      connMaxLifetime: 14400
+    editable: false
+
+  # Prometheus datasource (if enabled)
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    jsonData:
+      httpMethod: POST
+      timeInterval: 15s
+    isDefault: false
+    editable: false

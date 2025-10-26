@@ -1,0 +1,66 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Documentation
+docs/_build/
+*.md
+!README.md
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+
+# Data (don't include in image)
+data/raw/*
+data/processed/*
+*.parquet
+*.csv
+
+# Logs
+logs/
+*.log
+
+# Deployment
+deployment/
+docker-compose*.yml
+Dockerfile*
+.dockerignore
+
+# Notebooks
+notebooks/
+*.ipynb
+
+# Temporary files
+*.tmp
+*.bak
+.cache/

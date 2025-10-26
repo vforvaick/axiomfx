@@ -1,0 +1,99 @@
+# Development override for docker-compose.yml
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+version: '3.8'
+
+services:
+  postgres:
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=axiomfx_dev
+      - POSTGRES_PASSWORD=dev123
+      - POSTGRES_DB=axiomfx_dev
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+
+  influxdb:
+    ports:
+      - "8086:8086"
+    environment:
+      - DOCKER_INFLUXDB_INIT_PASSWORD=dev123
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=dev-token-12345
+    volumes:
+      - influxdb_dev_data:/var/lib/influxdb2
+      - influxdb_dev_config:/etc/influxdb2
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+
+  redis:
+    command: >
+      redis-server
+      --appendonly yes
+      --requirepass dev123
+    volumes:
+      - redis_dev_data:/data
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  grafana:
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=dev123
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_LOG_LEVEL=debug
+    volumes:
+      - grafana_dev_data:/var/lib/grafana
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  axiomfx:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    volumes:
+      - ./:/app
+      - /app/venv
+      - ./logs:/app/logs
+    environment:
+      - ENVIRONMENT=development
+      - LOG_LEVEL=DEBUG
+      - POSTGRES_HOST=postgres
+      - POSTGRES_USER=axiomfx_dev
+      - POSTGRES_PASSWORD=dev123
+      - POSTGRES_DB=axiomfx_dev
+      - REDIS_PASSWORD=dev123
+      - INFLUXDB_TOKEN=dev-token-12345
+      - PYTHONDONTWRITEBYTECODE=1
+    command: python -m pytest tests/ -v
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+    profiles:
+      - dev
+
+volumes:
+  postgres_dev_data:
+  influxdb_dev_data:
+  influxdb_dev_config:
+  redis_dev_data:
+  grafana_dev_data:

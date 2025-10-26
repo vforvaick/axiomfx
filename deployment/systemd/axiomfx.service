@@ -1,0 +1,56 @@
+[Unit]
+Description=AxiomFX Trading System
+Documentation=https://github.com/axiomfx/axiomfx
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=root
+Group=docker
+WorkingDirectory=/opt/axiomfx
+
+# Environment
+Environment="COMPOSE_PROJECT_NAME=axiomfx"
+Environment="ENVIRONMENT=production"
+EnvironmentFile=/opt/axiomfx/deployment/env/.env.production
+
+# Start services
+ExecStartPre=/usr/bin/docker-compose -f /opt/axiomfx/docker-compose.yml down --remove-orphans
+ExecStartPre=/usr/bin/docker-compose -f /opt/axiomfx/docker-compose.yml pull
+ExecStart=/usr/bin/docker-compose -f /opt/axiomfx/docker-compose.yml up -d
+
+# Stop services
+ExecStop=/usr/bin/docker-compose -f /opt/axiomfx/docker-compose.yml stop
+ExecStopPost=/usr/bin/docker-compose -f /opt/axiomfx/docker-compose.yml down
+
+# Restart policy
+Restart=on-failure
+RestartSec=10s
+StartLimitInterval=300s
+StartLimitBurst=5
+
+# Resource limits
+LimitNOFILE=65536
+LimitNPROC=4096
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=axiomfx
+
+# Security
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/axiomfx/data /opt/axiomfx/logs /var/lib/docker
+
+# Timeout
+TimeoutStartSec=300s
+TimeoutStopSec=120s
+
+[Install]
+WantedBy=multi-user.target
